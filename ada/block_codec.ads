@@ -48,7 +48,8 @@ package Block_Codec with SPARK_Mode is
                      Status : out Status_Type)
      with Pre => X'Length in Block_Length and then History'Length <= Max_History
        and then (for all V of History => In_Range (V, Depth)) and then Valid_Buffer (Input),
-       Post => Used <= Input'Length;
+       Post => Used <= Input'Length,
+       Always_Terminates;
 
    --  How many samples before the block it reads: the distance of a delay into earlier samples, or the warm-up and
    --  order of an adaptive stage; 0 for any other block. A block too short to tell gives Max_History.

@@ -78,7 +78,8 @@ package body Block_Codec with SPARK_Mode is
 
    procedure Lms_Update (W : in out Weight_Array; H : in out Lms_History; Taps : Positive; E, Input : Lms_Residual)
      with Pre => Taps <= Max_Taps and then H.Head < Taps,
-       Post => H.Head < Taps
+       Post => H.Head < Taps,
+       Always_Terminates
    is
       Step : constant Integer := Lms_Step * Integer (Sign (E));
    begin
@@ -1056,7 +1057,8 @@ package body Block_Codec with SPARK_Mode is
 
    procedure Get_Rice (Input : Byte_Array; Pos : in out Natural; Width : Width_Bits; R : in out Residual_Buffer; Status : out Status_Type)
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8,
-       Post => Pos <= Input'Length * 8
+       Post => Pos <= Input'Length * 8,
+       Always_Terminates
    is
       Total : constant Natural := Input'Length * 8;
       K, Bit, Low : Unsigned_64;
@@ -1077,6 +1079,7 @@ package body Block_Codec with SPARK_Mode is
          begin
             loop
                pragma Loop_Invariant (Pos <= Total and then Q <= 2**40);
+               pragma Loop_Variant (Increases => Pos);
                if Pos = Total then
                   return;
                end if;
@@ -1115,7 +1118,8 @@ package body Block_Codec with SPARK_Mode is
    procedure Get_Adaptive (Input : Byte_Array; Pos : in out Natural; Width : Width_Bits; R : in out Residual_Buffer;
                            Status : out Status_Type)
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8,
-       Post => Pos <= Input'Length * 8
+       Post => Pos <= Input'Length * 8,
+       Always_Terminates
    is
       Total : constant Natural := Input'Length * 8;
       D : Range_Coding.Decoder;
@@ -1149,6 +1153,7 @@ package body Block_Codec with SPARK_Mode is
          begin
             loop
                pragma Loop_Invariant (Pos <= Total and then Q <= 2**40 and then D.Span >= Range_Coding.Top);
+               pragma Loop_Variant (Increases => Q);
                Range_Coding.Decode_Bit (D, P (CK, (if Q < 7 then Natural (Q) else 7)), Input, Pos, Bit, Ok);
                if not Ok then
                   return;
@@ -1199,7 +1204,8 @@ package body Block_Codec with SPARK_Mode is
    procedure Get_Run (Input : Byte_Array; Pos : in out Natural; Width : Width_Bits; R : in out Residual_Buffer; Status : out Status_Type)
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8 and then R'First = 0 and then R'Length in Block_Length
        and then (for all V of R => V = 0),
-       Post => Pos <= Input'Length * 8
+       Post => Pos <= Input'Length * 8,
+       Always_Terminates
    is
       use type Canonical_Decoding.Status_Type;
       Total : constant Natural := Input'Length * 8;
@@ -1226,6 +1232,7 @@ package body Block_Codec with SPARK_Mode is
          begin
             loop
                pragma Loop_Invariant (Pos <= Total and then Zeros <= 10);
+               pragma Loop_Variant (Increases => Pos);
                if Pos = Total then
                   return;
                end if;
@@ -1282,6 +1289,7 @@ package body Block_Codec with SPARK_Mode is
          end loop;
          while I < N loop
             pragma Loop_Invariant (Pos <= Total and then I < N);
+            pragma Loop_Variant (Increases => I);
             Canonical_Decoding.Decode (Input, Pos, Codes, S, Decoded);
             if Decoded /= Canonical_Decoding.Success then
                Status := (if Decoded = Canonical_Decoding.Truncated_Input then Truncated_Input else Bad_Data);
@@ -1332,7 +1340,8 @@ package body Block_Codec with SPARK_Mode is
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8 and then Y'First = 0 and then Y'Length in Block_Length
        and then Before'First = 0 and then Before'Length <= Max_History
        and then (for all V of Before => In_Range (V, Width)),
-       Post => Pos <= Input'Length * 8
+       Post => Pos <= Input'Length * 8,
+       Always_Terminates
    is
       Total : constant Natural := Input'Length * 8;
       N : constant Natural := Y'Length;
@@ -1615,6 +1624,7 @@ package body Block_Codec with SPARK_Mode is
             Lengths (0) := N;
             while Lengths (T) > 2 loop
                pragma Loop_Invariant (T < 16 and then Lengths (T) <= N);
+               pragma Loop_Variant (Increases => T);
                if T = 15 then
                   return;
                end if;

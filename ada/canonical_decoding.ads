@@ -21,6 +21,7 @@ package Canonical_Decoding with SPARK_Mode is
    --  Decode one symbol at Pos.
    procedure Decode (Input : Byte_Array; Pos : in out Natural; Codes : Table; Value : out Long_Long_Integer; Status : out Status_Type)
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8,
-       Post => Pos <= Input'Length * 8;
+       Post => Pos <= Input'Length * 8,
+       Always_Terminates;
 
 end Canonical_Decoding;
