@@ -3,6 +3,16 @@ package body Bit_Streams with SPARK_Mode is
    function Bit_At (Buffer : Byte_Array; Pos : Natural) return Unsigned_64 is
      (Unsigned_64 ((Buffer (Buffer'First + Pos / 8) / 2**(7 - Pos mod 8)) and 1));
 
+   function Field_At (Buffer : Byte_Array; Pos : Natural; Count : Field_Width) return Unsigned_64 is
+      Value : Unsigned_64 := 0;
+   begin
+      for K in 1 .. Count loop
+         pragma Loop_Invariant (Value < 2**(K - 1));
+         Value := Value * 2 + Bit_At (Buffer, Pos + K - 1);
+      end loop;
+      return Value;
+   end Field_At;
+
    procedure Put (Buffer : in out Byte_Array; Pos : in out Natural; Value : Unsigned_64; Count : Field_Width) is
       Left : Natural := Count;
    begin
