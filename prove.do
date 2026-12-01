@@ -38,7 +38,7 @@ if [ -f "$SUMMARY" ]; then
     UNPROVED=$(awk '/^Total/ {print ($NF == "." ? 0 : $(NF - 1)); exit}' "$SUMMARY")
     ANALYZED=$(grep -c "flow analyzed" "$SUMMARY")
     WARNINGS=$(printf '%s\n' "$PROVE_OUT" | grep -c ': warning: ')
-    if [ "$UNPROVED" != "0" ] || [ "$ANALYZED" -eq 0 ]; then
+    if [ "$UNPROVED" != "0" ]; then
         echo "SPARK proofs: $UNPROVED of ${TOTAL:-?} checks UNPROVED"
         exit 1
     fi
@@ -46,6 +46,18 @@ if [ -f "$SUMMARY" ]; then
     if [ "$WARNINGS" -ne 0 ]; then
         printf '%s\n' "$PROVE_OUT" | grep ': warning: '
         echo "SPARK proofs: $WARNINGS warning(s) reported"
+        exit 1
+    fi
+    # Each unit must appear in the summary, every subprogram analyzed or skipped for SPARK_Mode => Off.
+    MISSING=""
+    for unit in $UNITS; do
+        awk -v u="${unit%.adb}," '
+            /^in unit / { inside = ($3 == u); if (inside) { found = 1; analyzed = $4; total = $(NF - 1) } next }
+            inside && /skipped; body is SPARK_Mode => Off/ { off++ }
+            END { exit !(found && analyzed > 0 && analyzed + off == total) }' "$SUMMARY" || MISSING="$MISSING ${unit%.adb}"
+    done
+    if [ -n "$MISSING" ]; then
+        echo "SPARK proofs: not fully analyzed:$MISSING"
         exit 1
     fi
     echo "SPARK proofs: decoder 100% proved (${TOTAL:-?} checks, $ANALYZED subprograms analyzed)"
