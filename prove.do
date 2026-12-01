@@ -37,12 +37,18 @@ if [ -f "$SUMMARY" ]; then
     TOTAL=$(awk '/^Total/ {print $2; exit}' "$SUMMARY")
     UNPROVED=$(awk '/^Total/ {print ($NF == "." ? 0 : $(NF - 1)); exit}' "$SUMMARY")
     ANALYZED=$(grep -c "flow analyzed" "$SUMMARY")
-    if [ "$UNPROVED" = "0" ] && [ "$ANALYZED" -gt 0 ]; then
-        echo "SPARK proofs: decoder 100% proved (${TOTAL:-?} checks, $ANALYZED subprograms analyzed)"
-    else
+    WARNINGS=$(printf '%s\n' "$PROVE_OUT" | grep -c ': warning: ')
+    if [ "$UNPROVED" != "0" ] || [ "$ANALYZED" -eq 0 ]; then
         echo "SPARK proofs: $UNPROVED of ${TOTAL:-?} checks UNPROVED"
         exit 1
     fi
+    # Every check is proved only when no warning is reported either.
+    if [ "$WARNINGS" -ne 0 ]; then
+        printf '%s\n' "$PROVE_OUT" | grep ': warning: '
+        echo "SPARK proofs: $WARNINGS warning(s) reported"
+        exit 1
+    fi
+    echo "SPARK proofs: decoder 100% proved (${TOTAL:-?} checks, $ANALYZED subprograms analyzed)"
     ASSUMES=$(grep -h "pragma Assume" ./*.adb ./*.ads 2>/dev/null | wc -l)
     JUSTIFIED=$(grep -h "pragma Annotate (GNATprove" ./*.adb ./*.ads 2>/dev/null | wc -l)
     echo "  ($ASSUMES pragma Assume, $JUSTIFIED justified check(s))"
