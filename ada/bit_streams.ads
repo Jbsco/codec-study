@@ -23,12 +23,13 @@ package Bit_Streams with SPARK_Mode is
    --  Write the low Count bits of Value at Pos, most significant first.
    procedure Put (Buffer : in out Byte_Array; Pos : in out Natural; Value : Unsigned_64; Count : Field_Width)
      with Pre => Valid_Buffer (Buffer) and then Pos <= Buffer'Length * 8 and then Count <= Buffer'Length * 8 - Pos,
-       Post => Pos = Pos'Old + Count;
+       Post => Pos = Pos'Old + Count,
+       Always_Terminates;
 
    --  Read Count bits at Pos, most significant first.
    procedure Get (Buffer : Byte_Array; Pos : in out Natural; Value : out Unsigned_64; Count : Field_Width)
      with Pre => Valid_Buffer (Buffer) and then Pos <= Buffer'Length * 8 and then Count <= Buffer'Length * 8 - Pos,
        Post => Pos = Pos'Old + Count and then (if Count < 64 then Value < 2**Count),
-       Inline;
+       Always_Terminates, Inline;
 
 end Bit_Streams;

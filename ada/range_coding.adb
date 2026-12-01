@@ -83,7 +83,7 @@ package body Range_Coding with SPARK_Mode is
    procedure Normalize (D : in out Decoder; Input : Byte_Array; Pos : in out Natural; Ok : out Boolean)
      with Pre => Valid_Buffer (Input) and then Pos <= Input'Length * 8 and then D.Span >= 2**12,
        Post => Pos <= Input'Length * 8 and then (if Ok then D.Span >= Top),
-       Inline
+       Always_Terminates, Inline
    is
       Total : constant Natural := Input'Length * 8;
       B : Unsigned_64;
@@ -91,6 +91,7 @@ package body Range_Coding with SPARK_Mode is
       Ok := False;
       while D.Span < Top loop
          pragma Loop_Invariant (Pos <= Total and then D.Span >= 2**12);
+         pragma Loop_Variant (Increases => Pos);
          if Total - Pos < 8 then
             return;
          end if;

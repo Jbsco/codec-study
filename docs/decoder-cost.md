@@ -35,7 +35,7 @@ Rice decoding is a count of leading zeros and a shift. Canonical Huffman decodin
 
 ## Proof
 
-gnatprove 15.1 at level 2 proves the block decoder, canonical decoder, CRC, range decoder and bit reader free of run-time errors for any input content, given preconditions on buffer bounds and the range of earlier samples. Flow analysis covers initialization and termination. The provers cover run-time checks, assertions, contracts and one loop's termination. No check is left unproved.
+gnatprove 15.1 at level 2 proves the block decoder, canonical decoder, CRC, range decoder and bit reader free of run-time errors for any input content, given preconditions on buffer bounds and the range of earlier samples. It also proves that every call into them returns: each procedure states `Always_Terminates`, and each loop without a fixed range has a variant. Flow analysis covers initialization and most termination checks. The provers cover run-time checks, assertions, contracts and the loop variants. No check is left unproved.
 
 The provers bound the sum of 32 products of a 16-bit coefficient and a 33-bit sample, and of 256 products of a 16-bit weight and a 38-bit residual, without help beyond loop invariants. Malformed input returns `Truncated_Input` or `Bad_Data`; nothing is thrown and nothing is allocated.
 
