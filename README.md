@@ -325,7 +325,7 @@ Level 4 is smaller than `flac -8` on every file. It is smaller than `wavpack -hh
 
 ### Proof
 
-gnatprove 15.1 at level 2 proves the block decoder, `Canonical_Decoding`, `Checksums`, `Range_Coding` and `Bit_Streams` free of run-time errors for any input content, given preconditions on buffer bounds and the range of earlier samples. Every check is proved.
+gnatprove 15.1 at level 2 proves the block decoder, `Canonical_Decoding`, `Checksums`, `Range_Coding` and `Bit_Streams` free of run-time errors for any input content, given preconditions on buffer bounds and the range of earlier samples. It also proves that every call into them returns, so no input can hang them. Every check is proved.
 
 The provers bound the sum of 32 products of a 16-bit coefficient and a 33-bit sample, and of 256 products of a 16-bit weight and a 38-bit residual, from loop invariants alone. The range decoder's product of a 20-bit step and a 12-bit probability is bounded by a chain of assertions in signed arithmetic. The encoder is outside SPARK. `docs/decoder-cost.md` lists the checks by kind.
 
